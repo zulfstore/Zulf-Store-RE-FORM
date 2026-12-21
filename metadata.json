@@ -1,0 +1,6 @@
+{
+  "name": "RE:FORM Men's Skincare",
+  "description": "Pre-order landing page, WhatsApp confirmation workflow, admin operations dashboard, and QR campaign studio for RE:FORM Men's Skincare in Pakistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

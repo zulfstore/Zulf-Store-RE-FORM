@@ -1,0 +1,369 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 64 && slug.matches('^[a-z0-9\\-_]+$');
+    }
+
+    function isValidOrderRef(ref) {
+      return ref is string && ref.size() >= 10 && ref.size() <= 32 && ref.matches('^RFM-[0-9]{6}-[A-Z0-9]{6}$');
+    }
+
+    function isValidPhone(phone) {
+      return phone is string && phone.size() >= 10 && phone.size() <= 16 && phone.matches('^\\+923[0-9]{9}$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true && request.auth.token.email == 'zulfstore4@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'sku', 'name', 'sizeLabel', 'pricePkr', 'availability',
+          'estimatedDispatch', 'primaryImageUrl', 'ingredientsStatus',
+          'isActive', 'displayOrder', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'sku', 'name', 'shortTagline', 'description', 'sizeLabel',
+          'pricePkr', 'availability', 'allocationRemaining',
+          'estimatedDispatch', 'primaryImageUrl', 'galleryImages',
+          'features', 'ingredientsStatus', 'ingredients',
+          'usageInstructions', 'suitability', 'warnings',
+          'displayOrder', 'isActive', 'isHeroFeatured', 'updatedAt'
+        ]) &&
+        data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 48 && data.sku.matches('^[A-Z0-9\\-_]+$') &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        (!('shortTagline' in data) || (data.shortTagline is string && data.shortTagline.size() <= 140)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 1500)) &&
+        data.sizeLabel is string && data.sizeLabel.size() >= 1 && data.sizeLabel.size() <= 40 &&
+        data.pricePkr is number && data.pricePkr >= 100 && data.pricePkr <= 500000 &&
+        data.availability in ['preorder_open', 'limited_allocation', 'sold_out'] &&
+        (!('allocationRemaining' in data) || (data.allocationRemaining is number && data.allocationRemaining >= 0 && data.allocationRemaining <= 100000)) &&
+        data.estimatedDispatch is string && data.estimatedDispatch.size() >= 2 && data.estimatedDispatch.size() <= 120 &&
+        data.primaryImageUrl is string && data.primaryImageUrl.size() <= 500 &&
+        (!('galleryImages' in data) || (data.galleryImages is list && data.galleryImages.size() <= 6 && (data.galleryImages.size() == 0 || data.galleryImages[0] is string))) &&
+        (!('features' in data) || (data.features is list && data.features.size() <= 10 && (data.features.size() == 0 || data.features[0] is string))) &&
+        data.ingredientsStatus in ['verified', 'pending_confirmation'] &&
+        (!('ingredients' in data) || (data.ingredients is list && data.ingredients.size() <= 40 && (data.ingredients.size() == 0 || data.ingredients[0] is string))) &&
+        (!('usageInstructions' in data) || (data.usageInstructions is list && data.usageInstructions.size() <= 8 && (data.usageInstructions.size() == 0 || data.usageInstructions[0] is string))) &&
+        (!('suitability' in data) || (data.suitability is string && data.suitability.size() <= 600)) &&
+        (!('warnings' in data) || (data.warnings is string && data.warnings.size() <= 600)) &&
+        data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.isActive is bool &&
+        (!('isHeroFeatured' in data) || data.isHeroFeatured is bool) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStorefrontSettings(data) {
+      return data.keys().hasAll([
+          'brandName', 'tagline', 'whatsappNumber', 'officialLandingUrl',
+          'deliveryFeePkr', 'freeDeliveryThresholdPkr', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brandName', 'tagline', 'brandAccentHex', 'whatsappNumber', 'supportEmail',
+          'officialLandingUrl', 'instagramUrl', 'tiktokUrl',
+          'deliveryFeePkr', 'freeDeliveryThresholdPkr', 'deliveryNote',
+          'returnsPolicy', 'privacyPolicy', 'preorderTerms',
+          'logoDataUrl', 'courierName', 'courierLogoDataUrl',
+          'raastEnabled', 'raastQrDataUrl',
+          'raastAccountTitle', 'raastBankName', 'raastId', 'raastIban',
+          'onlineDiscountEnabled', 'onlineDiscountPercent',
+          'freePerfumeGiftLabel', 'freePerfumeGiftNote',
+          'nextOrderVoucherLabel', 'nextOrderVoucherNote',
+          'freeBonusGiftLabel', 'freeBonusGiftNote',
+          'faqs', 'updatedAt'
+        ]) &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 60 &&
+        data.tagline is string && data.tagline.size() >= 1 && data.tagline.size() <= 80 &&
+        (!('brandAccentHex' in data) || (data.brandAccentHex is string && data.brandAccentHex.matches('^#[0-9a-fA-F]{6}$'))) &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 10 && data.whatsappNumber.size() <= 15 && data.whatsappNumber.matches('^[0-9]{10,15}$') &&
+        (!('supportEmail' in data) || (data.supportEmail is string && data.supportEmail.size() <= 120)) &&
+        data.officialLandingUrl is string && data.officialLandingUrl.size() <= 300 &&
+        (!('instagramUrl' in data) || (data.instagramUrl is string && data.instagramUrl.size() <= 300)) &&
+        (!('tiktokUrl' in data) || (data.tiktokUrl is string && data.tiktokUrl.size() <= 300)) &&
+        data.deliveryFeePkr is number && data.deliveryFeePkr >= 0 && data.deliveryFeePkr <= 10000 &&
+        data.freeDeliveryThresholdPkr is number && data.freeDeliveryThresholdPkr >= 0 && data.freeDeliveryThresholdPkr <= 500000 &&
+        (!('deliveryNote' in data) || (data.deliveryNote is string && data.deliveryNote.size() <= 400)) &&
+        (!('returnsPolicy' in data) || (data.returnsPolicy is string && data.returnsPolicy.size() <= 1200)) &&
+        (!('privacyPolicy' in data) || (data.privacyPolicy is string && data.privacyPolicy.size() <= 1600)) &&
+        (!('preorderTerms' in data) || (data.preorderTerms is string && data.preorderTerms.size() <= 1600)) &&
+        (!('logoDataUrl' in data) || (data.logoDataUrl is string && data.logoDataUrl.size() <= 120000)) &&
+        (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 80)) &&
+        (!('courierLogoDataUrl' in data) || (data.courierLogoDataUrl is string && data.courierLogoDataUrl.size() <= 120000)) &&
+        (!('raastEnabled' in data) || data.raastEnabled is bool) &&
+        (!('raastQrDataUrl' in data) || (data.raastQrDataUrl is string && data.raastQrDataUrl.size() <= 280000)) &&
+        (!('raastAccountTitle' in data) || (data.raastAccountTitle is string && data.raastAccountTitle.size() <= 120)) &&
+        (!('raastBankName' in data) || (data.raastBankName is string && data.raastBankName.size() <= 120)) &&
+        (!('raastId' in data) || (data.raastId is string && data.raastId.size() <= 60)) &&
+        (!('raastIban' in data) || (data.raastIban is string && data.raastIban.size() <= 48)) &&
+        (!('onlineDiscountEnabled' in data) || data.onlineDiscountEnabled is bool) &&
+        (!('onlineDiscountPercent' in data) || (data.onlineDiscountPercent is number && data.onlineDiscountPercent >= 0 && data.onlineDiscountPercent <= 30)) &&
+        (!('freePerfumeGiftLabel' in data) || (data.freePerfumeGiftLabel is string && data.freePerfumeGiftLabel.size() <= 100)) &&
+        (!('freePerfumeGiftNote' in data) || (data.freePerfumeGiftNote is string && data.freePerfumeGiftNote.size() <= 200)) &&
+        (!('nextOrderVoucherLabel' in data) || (data.nextOrderVoucherLabel is string && data.nextOrderVoucherLabel.size() <= 100)) &&
+        (!('nextOrderVoucherNote' in data) || (data.nextOrderVoucherNote is string && data.nextOrderVoucherNote.size() <= 200)) &&
+        (!('freeBonusGiftLabel' in data) || (data.freeBonusGiftLabel is string && data.freeBonusGiftLabel.size() <= 100)) &&
+        (!('freeBonusGiftNote' in data) || (data.freeBonusGiftNote is string && data.freeBonusGiftNote.size() <= 200)) &&
+        (!('faqs' in data) || (data.faqs is list && data.faqs.size() <= 20 && (data.faqs.size() == 0 || data.faqs[0] is map))) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPreorder(data) {
+      return data.keys().hasAll([
+          'reference', 'customerName', 'phone', 'city', 'address',
+          'productId', 'productName', 'sku', 'quantity', 'unitPricePkr',
+          'subtotalPkr', 'discountPkr', 'deliveryFeePkr', 'totalPkr',
+          'paymentMethod', 'onlinePerk', 'paymentStatus', 'orderStatus',
+          'termsAccepted', 'termsAcceptedAt', 'whatsappConfirmedByStaff',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'reference', 'customerName', 'phone', 'email', 'city', 'address',
+          'productId', 'productName', 'sku', 'quantity', 'unitPricePkr',
+          'subtotalPkr', 'discountPkr', 'deliveryFeePkr', 'totalPkr',
+          'paymentMethod', 'onlinePerk', 'onlinePerkLabel', 'rewardVoucherCode',
+          'paymentStatus', 'paymentReference', 'orderStatus',
+          'campaignCode', 'referralCode', 'termsAccepted', 'termsAcceptedAt',
+          'whatsappConfirmedByStaff', 'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidOrderRef(data.reference) &&
+        data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120 &&
+        isValidPhone(data.phone) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+        data.address is string && data.address.size() >= 10 && data.address.size() <= 500 &&
+        isValidId(data.productId) &&
+        data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 120 &&
+        data.sku is string && data.sku.size() >= 2 && data.sku.size() <= 48 &&
+        data.quantity is number && data.quantity >= 1 && data.quantity <= 20 &&
+        data.unitPricePkr is number && data.unitPricePkr >= 100 && data.unitPricePkr <= 500000 &&
+        data.subtotalPkr is number && data.subtotalPkr == data.unitPricePkr * data.quantity &&
+        data.discountPkr is number && data.discountPkr >= 0 && data.discountPkr <= data.subtotalPkr &&
+        data.deliveryFeePkr is number && data.deliveryFeePkr >= 0 && data.deliveryFeePkr <= 10000 &&
+        data.totalPkr is number && data.totalPkr == (data.subtotalPkr - data.discountPkr) + data.deliveryFeePkr &&
+        data.paymentMethod in ['cod', 'raast', 'payfast'] &&
+        data.onlinePerk in ['none', 'voucher_10', 'discount_10', 'free_perfume', 'free_gift'] &&
+        (!('onlinePerkLabel' in data) || (data.onlinePerkLabel is string && data.onlinePerkLabel.size() <= 100)) &&
+        (!('rewardVoucherCode' in data) || (data.rewardVoucherCode is string && data.rewardVoucherCode.size() <= 32)) &&
+        data.paymentStatus in ['pending', 'verified', 'failed', 'refunded'] &&
+        (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 120)) &&
+        data.orderStatus in ['pending_confirmation', 'confirmed', 'dispatched', 'delivered', 'rejected', 'cancelled'] &&
+        (!('campaignCode' in data) || (data.campaignCode is string && data.campaignCode.size() <= 64)) &&
+        (!('referralCode' in data) || (data.referralCode is string && data.referralCode.size() <= 64)) &&
+        data.termsAccepted == true &&
+        data.termsAcceptedAt is timestamp &&
+        data.whatsappConfirmedByStaff is bool &&
+        (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 500)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPreorderRef(data) {
+      return data.keys().hasAll([
+          'preorderId', 'reference', 'productName', 'quantity', 'totalPkr',
+          'paymentMethod', 'paymentStatus', 'orderStatus', 'estimatedDispatch',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'preorderId', 'reference', 'productName', 'quantity', 'totalPkr',
+          'paymentMethod', 'onlinePerk', 'paymentStatus', 'orderStatus',
+          'estimatedDispatch', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.preorderId) &&
+        isValidOrderRef(data.reference) &&
+        data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 120 &&
+        data.quantity is number && data.quantity >= 1 && data.quantity <= 20 &&
+        data.totalPkr is number && data.totalPkr >= 50 &&
+        data.paymentMethod in ['cod', 'raast', 'payfast'] &&
+        (!('onlinePerk' in data) || data.onlinePerk in ['none', 'voucher_10', 'discount_10', 'free_perfume', 'free_gift']) &&
+        data.paymentStatus in ['pending', 'verified', 'failed', 'refunded'] &&
+        data.orderStatus in ['pending_confirmation', 'confirmed', 'dispatched', 'delivered', 'rejected', 'cancelled'] &&
+        data.estimatedDispatch is string && data.estimatedDispatch.size() >= 2 && data.estimatedDispatch.size() <= 120 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQrCampaign(data) {
+      return data.keys().hasAll(['slug', 'name', 'channel', 'isActive', 'createdAt']) &&
+        data.keys().hasOnly(['slug', 'name', 'channel', 'location', 'isActive', 'createdAt']) &&
+        isValidSlug(data.slug) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.channel in ['gym', 'barbershop', 'university', 'retail', 'event', 'general'] &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 160)) &&
+        data.isActive is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCampaignEvent(data) {
+      return data.keys().hasAll(['campaignId', 'eventType', 'createdAt']) &&
+        data.keys().hasOnly(['campaignId', 'eventType', 'preorderRef', 'createdAt']) &&
+        isValidSlug(data.campaignId) &&
+        data.eventType in ['visit', 'preorder'] &&
+        (!('preorderRef' in data) || (data.preorderRef is string && data.preorderRef.size() <= 32)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role in ['owner', 'staff'] &&
+        data.createdAt is timestamp;
+    }
+
+    function expectedDiscount(subtotal, settingsData, paymentMethod, perk) {
+      return (
+        paymentMethod == 'raast' &&
+        perk == 'discount_10' &&
+        (!('onlineDiscountEnabled' in settingsData) || settingsData.onlineDiscountEnabled == true)
+      )
+        ? math.round(subtotal * (('onlineDiscountPercent' in settingsData) ? settingsData.onlineDiscountPercent : 10) / 100)
+        : 0;
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if resource.data.isActive == true || isAdmin();
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidProduct(incoming()) && isAdmin() && isValidId(productId) && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /publicSettings/{settingId} {
+      allow get: if settingId == 'storefront';
+      allow list: if false;
+      allow create: if isAdmin() && settingId == 'storefront' && isValidStorefrontSettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidStorefrontSettings(incoming()) && isAdmin() && settingId == 'storefront' && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /preorders/{preorderId} {
+      allow get: if isAdmin() && isValidId(preorderId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(preorderId) &&
+        isValidPreorder(incoming()) &&
+        incoming().paymentMethod in ['cod', 'raast'] &&
+        (incoming().paymentMethod == 'raast' || incoming().onlinePerk == 'none') &&
+        incoming().orderStatus == 'pending_confirmation' &&
+        incoming().paymentStatus == 'pending' &&
+        incoming().whatsappConfirmedByStaff == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        incoming().termsAcceptedAt == request.time &&
+        exists(/databases/$(database)/documents/products/$(incoming().productId)) &&
+        exists(/databases/$(database)/documents/publicSettings/storefront) &&
+        get(/databases/$(database)/documents/products/$(incoming().productId)).data.isActive == true &&
+        get(/databases/$(database)/documents/products/$(incoming().productId)).data.availability != 'sold_out' &&
+        incoming().unitPricePkr == get(/databases/$(database)/documents/products/$(incoming().productId)).data.pricePkr &&
+        incoming().sku == get(/databases/$(database)/documents/products/$(incoming().productId)).data.sku &&
+        incoming().productName == get(/databases/$(database)/documents/products/$(incoming().productId)).data.name &&
+        incoming().discountPkr == expectedDiscount(
+          incoming().subtotalPkr,
+          get(/databases/$(database)/documents/publicSettings/storefront).data,
+          incoming().paymentMethod,
+          incoming().onlinePerk
+        ) &&
+        incoming().deliveryFeePkr == (
+          (get(/databases/$(database)/documents/publicSettings/storefront).data.freeDeliveryThresholdPkr > 0 &&
+            incoming().subtotalPkr >= get(/databases/$(database)/documents/publicSettings/storefront).data.freeDeliveryThresholdPkr)
+            ? 0
+            : get(/databases/$(database)/documents/publicSettings/storefront).data.deliveryFeePkr
+        );
+
+      allow update: if isValidPreorder(incoming()) &&
+        isAdmin() &&
+        isValidId(preorderId) &&
+        incoming().reference == existing().reference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().termsAcceptedAt == existing().termsAcceptedAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'orderStatus', 'paymentStatus', 'paymentReference',
+          'whatsappConfirmedByStaff', 'adminNotes', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(preorderId);
+    }
+
+    match /preorderRefs/{refId} {
+      allow get: if isValidOrderRef(refId);
+      allow list: if false;
+
+      allow create: if isValidOrderRef(refId) &&
+        isValidPreorderRef(incoming()) &&
+        incoming().reference == refId &&
+        incoming().orderStatus == 'pending_confirmation' &&
+        incoming().paymentStatus == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/preorders/$(incoming().preorderId)) &&
+        getAfter(/databases/$(database)/documents/preorders/$(incoming().preorderId)).data.reference == refId &&
+        getAfter(/databases/$(database)/documents/preorders/$(incoming().preorderId)).data.totalPkr == incoming().totalPkr &&
+        getAfter(/databases/$(database)/documents/preorders/$(incoming().preorderId)).data.paymentMethod == incoming().paymentMethod;
+
+      allow update: if isValidPreorderRef(incoming()) &&
+        isAdmin() &&
+        isValidOrderRef(refId) &&
+        incoming().preorderId == existing().preorderId &&
+        incoming().reference == existing().reference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'orderStatus', 'paymentStatus', 'estimatedDispatch', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidOrderRef(refId);
+    }
+
+    match /qrCampaigns/{campaignId} {
+      allow get: if isValidSlug(campaignId);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidSlug(campaignId) && isValidQrCampaign(incoming()) && incoming().slug == campaignId && incoming().createdAt == request.time;
+      allow update: if isValidQrCampaign(incoming()) && isAdmin() && isValidSlug(campaignId) && incoming().slug == existing().slug && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'channel', 'location', 'isActive']);
+      allow delete: if isAdmin() && isValidSlug(campaignId);
+    }
+
+    match /campaignEvents/{eventId} {
+      allow get: if isAdmin() && isValidId(eventId);
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId) &&
+        isValidCampaignEvent(incoming()) &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/qrCampaigns/$(incoming().campaignId));
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidAdminUser(incoming()) && isAdmin() && isValidId(uid) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+  }
+}

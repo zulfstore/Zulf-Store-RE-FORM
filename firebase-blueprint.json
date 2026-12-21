@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "RE:FORM product catalog item displayed on the public landing page and managed by admins.",
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[A-Z0-9\\-_]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "shortTagline": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "sizeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "pricePkr": {
+          "type": "number"
+        },
+        "availability": {
+          "type": "string",
+          "enum": ["preorder_open", "limited_allocation", "sold_out"]
+        },
+        "allocationRemaining": {
+          "type": "number"
+        },
+        "estimatedDispatch": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "primaryImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "galleryImages": {
+          "type": "array"
+        },
+        "features": {
+          "type": "array"
+        },
+        "ingredientsStatus": {
+          "type": "string",
+          "enum": ["verified", "pending_confirmation"]
+        },
+        "ingredients": {
+          "type": "array"
+        },
+        "usageInstructions": {
+          "type": "array"
+        },
+        "suitability": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "warnings": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "displayOrder": {
+          "type": "number"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "isHeroFeatured": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sku",
+        "name",
+        "sizeLabel",
+        "pricePkr",
+        "availability",
+        "estimatedDispatch",
+        "primaryImageUrl",
+        "ingredientsStatus",
+        "isActive",
+        "displayOrder",
+        "updatedAt"
+      ]
+    },
+    "StorefrontSettings": {
+      "title": "StorefrontSettings",
+      "description": "Public brand settings including logo, extracted accent shade, courier shopper logo, Raast QR code, bank details, online offers, and policies.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 60 },
+        "tagline": { "type": "string", "maxLength": 80 },
+        "brandAccentHex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "whatsappNumber": { "type": "string", "pattern": "^[0-9]{10,15}$", "maxLength": 15 },
+        "supportEmail": { "type": "string", "maxLength": 120 },
+        "officialLandingUrl": { "type": "string", "maxLength": 300 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 },
+        "deliveryFeePkr": { "type": "number" },
+        "freeDeliveryThresholdPkr": { "type": "number" },
+        "deliveryNote": { "type": "string", "maxLength": 400 },
+        "returnsPolicy": { "type": "string", "maxLength": 1200 },
+        "privacyPolicy": { "type": "string", "maxLength": 1600 },
+        "preorderTerms": { "type": "string", "maxLength": 1600 },
+        "logoDataUrl": { "type": "string", "maxLength": 120000 },
+        "courierName": { "type": "string", "maxLength": 80 },
+        "courierLogoDataUrl": { "type": "string", "maxLength": 120000 },
+        "raastEnabled": { "type": "boolean" },
+        "raastQrDataUrl": { "type": "string", "maxLength": 280000 },
+        "raastAccountTitle": { "type": "string", "maxLength": 120 },
+        "raastBankName": { "type": "string", "maxLength": 120 },
+        "raastId": { "type": "string", "maxLength": 60 },
+        "raastIban": { "type": "string", "maxLength": 48 },
+        "onlineDiscountEnabled": { "type": "boolean" },
+        "onlineDiscountPercent": { "type": "number" },
+        "freePerfumeGiftLabel": { "type": "string", "maxLength": 100 },
+        "freePerfumeGiftNote": { "type": "string", "maxLength": 200 },
+        "nextOrderVoucherLabel": { "type": "string", "maxLength": 100 },
+        "nextOrderVoucherNote": { "type": "string", "maxLength": 200 },
+        "freeBonusGiftLabel": { "type": "string", "maxLength": 100 },
+        "freeBonusGiftNote": { "type": "string", "maxLength": 200 },
+        "faqs": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "tagline",
+        "whatsappNumber",
+        "officialLandingUrl",
+        "deliveryFeePkr",
+        "freeDeliveryThresholdPkr",
+        "updatedAt"
+      ]
+    },
+    "Preorder": {
+      "title": "Preorder",
+      "description": "Private customer pre-order record containing PII, payment method (COD or RAAST), selected online offer perk, optional next-order voucher code, and verified PKR totals.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "minLength": 10, "maxLength": 32, "pattern": "^RFM-[0-9]{6}-[A-Z0-9]{6}$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 10, "maxLength": 16, "pattern": "^\\+923[0-9]{9}$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "quantity": { "type": "number" },
+        "unitPricePkr": { "type": "number" },
+        "subtotalPkr": { "type": "number" },
+        "discountPkr": { "type": "number" },
+        "deliveryFeePkr": { "type": "number" },
+        "totalPkr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "raast"] },
+        "onlinePerk": { "type": "string", "enum": ["none", "voucher_10", "discount_10", "free_perfume", "free_gift"] },
+        "onlinePerkLabel": { "type": "string", "maxLength": 100 },
+        "rewardVoucherCode": { "type": "string", "maxLength": 32 },
+        "paymentStatus": { "type": "string", "enum": ["pending", "verified", "failed", "refunded"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "orderStatus": { "type": "string", "enum": ["pending_confirmation", "confirmed", "dispatched", "delivered", "rejected", "cancelled"] },
+        "campaignCode": { "type": "string", "maxLength": 64 },
+        "referralCode": { "type": "string", "maxLength": 64 },
+        "termsAccepted": { "type": "boolean" },
+        "termsAcceptedAt": { "type": "string", "format": "date-time" },
+        "whatsappConfirmedByStaff": { "type": "boolean" },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reference",
+        "customerName",
+        "phone",
+        "city",
+        "address",
+        "productId",
+        "productName",
+        "sku",
+        "quantity",
+        "unitPricePkr",
+        "subtotalPkr",
+        "discountPkr",
+        "deliveryFeePkr",
+        "totalPkr",
+        "paymentMethod",
+        "onlinePerk",
+        "paymentStatus",
+        "orderStatus",
+        "termsAccepted",
+        "termsAcceptedAt",
+        "whatsappConfirmedByStaff",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PreorderRef": {
+      "title": "PreorderRef",
+      "description": "Non-PII status mirror keyed strictly by random order reference.",
+      "type": "object",
+      "properties": {
+        "preorderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "pattern": "^RFM-[0-9]{6}-[A-Z0-9]{6}$" },
+        "productName": { "type": "string", "maxLength": 120 },
+        "quantity": { "type": "number" },
+        "totalPkr": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "raast"] },
+        "onlinePerk": { "type": "string", "enum": ["none", "voucher_10", "discount_10", "free_perfume", "free_gift"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "verified", "failed", "refunded"] },
+        "orderStatus": { "type": "string", "enum": ["pending_confirmation", "confirmed", "dispatched", "delivered", "rejected", "cancelled"] },
+        "estimatedDispatch": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "preorderId",
+        "reference",
+        "productName",
+        "quantity",
+        "totalPkr",
+        "paymentMethod",
+        "paymentStatus",
+        "orderStatus",
+        "estimatedDispatch",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QrCampaign": {
+      "title": "QrCampaign",
+      "description": "Physical placement QR campaign tracking record.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-_]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "channel": { "type": "string", "enum": ["gym", "barbershop", "university", "retail", "event", "general"] },
+        "location": { "type": "string", "maxLength": 160 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "channel", "isActive", "createdAt"]
+    },
+    "CampaignEvent": {
+      "title": "CampaignEvent",
+      "description": "Append-only anonymous visit or preorder attribution event tied to a valid QR campaign.",
+      "type": "object",
+      "properties": {
+        "campaignId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-_]+$" },
+        "eventType": { "type": "string", "enum": ["visit", "preorder"] },
+        "preorderRef": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["campaignId", "eventType", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit RBAC document granting dashboard admin privileges.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public product catalog managed by admins."
+    },
+    "/publicSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/StorefrontSettings" },
+      "description": "Public storefront configuration including brand logo shade, courier shopper logo, Raast QR code, bank details, and online payment incentives."
+    },
+    "/preorders/{preorderId}": {
+      "schema": { "$ref": "#/entities/Preorder" },
+      "description": "Private customer pre-orders containing PII; mathematically locked to product prices, discount percent, and delivery fees."
+    },
+    "/preorderRefs/{refId}": {
+      "schema": { "$ref": "#/entities/PreorderRef" },
+      "description": "Non-PII order status mirror keyed strictly by random order reference."
+    },
+    "/qrCampaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/QrCampaign" },
+      "description": "QR campaign metadata for physical promotions."
+    },
+    "/campaignEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/CampaignEvent" },
+      "description": "Append-only anonymous visit and pre-order attribution events."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role records."
+    }
+  }
+}

@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --color-charcoal: #111111;
+  --color-soft-black: #191919;
+  --color-obsidian: #222222;
+  --color-off-white: #f7f7f5;
+  --color-stone-tint: #efefec;
+  --color-pure-white: #ffffff;
+  --color-silver: #a7a7a7;
+  --color-silver-light: #d6d6d2;
+  --color-silver-dark: #5c5c5c;
+  --color-whatsapp: #16a34a;
+  --color-whatsapp-dark: #15803d;
+
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  :root {
+    --brand-accent: #c4c4c0;
+    --brand-accent-contrast: #111111;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #f7f7f5;
+    color: #111111;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: #f7f7f5;
+    color: #111111;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(0.8deg);
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-bottle-float {
+  animation: subtleFloat 7.5s ease-in-out infinite;
+}
+
+.animate-sheen-sweep {
+  animation: sheenSweep 6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bottle-float,
+  .animate-sheen-sweep {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #qr-print-area,
+  #qr-print-area * {
+    visibility: visible;
+  }
+  #qr-print-area {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    min-height: 100vh;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+}
