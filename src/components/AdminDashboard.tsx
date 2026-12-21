@@ -37,6 +37,7 @@ import type {
 import { auth, googleProvider } from '../lib/firebase';
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
+  BRAND_LOGO_URL,
   CLEANSER_IMAGE,
   DEFAULT_STOREFRONT_SETTINGS,
   DUO_IMAGE,
@@ -57,6 +58,7 @@ import {
   initializeDefaultCatalogInFirestore,
 } from '../lib/firestoreService';
 import { extractLogoAccentHex } from '../lib/colorExtractor';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { buildWhatsappUrl, formatPkr } from '../lib/validation';
 import { QrCampaignStudio } from './QrCampaignStudio';
 import { ReformLogo } from './ReformLogo';
@@ -107,6 +109,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authErrorCode, setAuthErrorCode] = useState('');
+  const [copiedDomain, setCopiedDomain] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('orders');
   const [loading, setLoading] = useState(false);
@@ -186,12 +190,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   async function handleGoogleSignIn() {
     setAuthError('');
+    setAuthErrorCode('');
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'Google Sign-In was cancelled or failed.',
-      );
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
+      setAuthErrorCode(code);
+      if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          'This domain is not yet allowed in Firebase Authentication. Add it under Authorized domains in the Firebase Console, then try signing in again.',
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError(
+          'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.',
+        );
+      } else if (code === 'auth/popup-closed-by-user') {
+        setAuthError('Sign-in popup was closed before finishing. Please try again.');
+      } else {
+        setAuthError(
+          err instanceof Error ? err.message : 'Google Sign-In was cancelled or failed.',
+        );
+      }
+    }
+  }
+
+  async function copyCurrentDomain() {
+    try {
+      await navigator.clipboard.writeText(window.location.hostname);
+      setCopiedDomain(true);
+      window.setTimeout(() => setCopiedDomain(false), 2000);
+    } catch {
+      // Ignore if clipboard unavailable
     }
   }
 
@@ -539,8 +571,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           )}
 
           {authError && (
-            <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-500/30 text-xs text-red-200">
-              {authError}
+            <div className="p-4 rounded-xl bg-red-950/60 border border-red-500/30 text-xs text-red-100 text-left space-y-2.5">
+              <p className="leading-relaxed">{authError}</p>
+              {authErrorCode === 'auth/unauthorized-domain' && typeof window !== 'undefined' && (
+                <div className="space-y-2 pt-1 border-t border-red-400/20">
+                  <div className="flex items-center justify-between gap-2 bg-black/40 rounded-lg px-2.5 py-2">
+                    <span className="font-mono text-[11px] text-white truncate">
+                      {window.location.hostname}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void copyCurrentDomain()}
+                      className="text-[11px] font-semibold text-white underline whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {copiedDomain ? 'Copied' : 'Copy domain'}
+                    </button>
+                  </div>
+                  <a
+                    href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block text-[11px] font-semibold text-white underline hover:text-red-200"
+                  >
+                    Open Firebase Console → Authentication → Settings
+                  </a>
+                </div>
+              )}
             </div>
           )}
 
@@ -1303,7 +1359,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <label className="text-xs font-semibold block">
                     RE:FORM Logo Asset (max 90 KB)
                   </label>
-                  <div className="h-20 rounded-xl bg-[#111111] border border-[#D6D6D2] flex items-center justify-center p-3 overflow-hidden">
+                  <div className="h-20 rounded-xl bg-[#111111] border border-[#D6D6D2] flex items-center justify-center p-2 overflow-hidden">
                     {settings.logoDataUrl ? (
                       <img
                         src={settings.logoDataUrl}
@@ -1311,8 +1367,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         className="max-h-full max-w-full object-contain"
                       />
                     ) : (
-                      <span className="font-display text-sm font-bold tracking-[0.2em] text-white">
-                        RE:FORM
+                      <span className="relative inline-flex items-center justify-center overflow-hidden h-12 w-40">
+                        <img
+                          src={BRAND_LOGO_URL}
+                          alt="Official RE:FORM logo"
+                          className="w-full h-auto max-w-none scale-[1.34] mix-blend-screen brightness-110 contrast-125"
+                        />
                       </span>
                     )}
                   </div>

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import type { ProductRecord } from '../types';
 import { getContrastTextForHex } from '../lib/colorExtractor';
+import { BRAND_LOGO_URL } from '../lib/defaults';
 import { formatPkr } from '../lib/validation';
 
 interface InteractiveBottleStageProps {
@@ -234,30 +235,33 @@ export const InteractiveBottleStage: React.FC<InteractiveBottleStageProps> = ({
               <line x1="94" y1="295" x2="166" y2="295" stroke={accent} strokeOpacity="0.6" strokeWidth="1" />
             </g>
 
-            {/* Uploaded Brand Logo or Geometric RE:FORM Wordmark */}
-            {logoDataUrl ? (
-              <image
-                href={logoDataUrl}
-                x="97"
-                y="204"
-                width="66"
-                height="34"
-                preserveAspectRatio="xMidYMid meet"
-              />
-            ) : (
-              <text
-                x="130"
-                y="227"
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontSize="16"
-                fontWeight="800"
-                letterSpacing="2.4"
-                fontFamily="Plus Jakarta Sans, sans-serif"
-              >
-                RE:FORM
-              </text>
-            )}
+            {/* Official RE:FORM Logo on Bottle Label (seamless screen blend) */}
+            <g>
+              <clipPath id="rfm-bottle-logo-clip">
+                <rect x="89" y="204" width="82" height="32" rx="2" />
+              </clipPath>
+              {logoDataUrl ? (
+                <image
+                  href={logoDataUrl}
+                  x="94"
+                  y="204"
+                  width="72"
+                  height="32"
+                  preserveAspectRatio="xMidYMid meet"
+                />
+              ) : (
+                <image
+                  href={BRAND_LOGO_URL}
+                  x="76"
+                  y="166"
+                  width="108"
+                  height="108"
+                  preserveAspectRatio="xMidYMid meet"
+                  clipPath="url(#rfm-bottle-logo-clip)"
+                  style={{ mixBlendMode: 'screen', filter: 'brightness(1.1) contrast(1.25)' }}
+                />
+              )}
+            </g>
 
             <text
               x="130"
@@ -280,17 +284,6 @@ export const InteractiveBottleStage: React.FC<InteractiveBottleStageProps> = ({
               fontFamily="IBM Plex Mono, monospace"
             >
               {selectedProduct.sizeLabel}
-            </text>
-            <text
-              x="130"
-              y="285"
-              textAnchor="middle"
-              fill="#8D8D8D"
-              fontSize="5.8"
-              letterSpacing="1.5"
-              fontFamily="DM Sans, sans-serif"
-            >
-              MEN&apos;S SKINCARE
             </text>
 
             {/* Interactive Pop-Off Cap */}

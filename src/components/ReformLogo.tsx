@@ -1,4 +1,5 @@
 import React from 'react';
+import { BRAND_LOGO_URL } from '../lib/defaults';
 
 interface ReformLogoProps {
   variant?: 'light' | 'dark';
@@ -15,21 +16,20 @@ export const ReformLogo: React.FC<ReformLogoProps> = ({
   showTagline = false,
   className = '',
 }) => {
-  const colorClass = variant === 'light' ? 'text-white' : 'text-[#111111]';
+  const customLogo = logoDataUrl && logoDataUrl.startsWith('data:image/') ? logoDataUrl : null;
   const taglineClass = variant === 'light' ? 'text-[#A7A7A7]' : 'text-[#5C5C5C]';
-  const accentColor = variant === 'light' ? '#A7A7A7' : '#5C5C5C';
 
-  const fontSize =
-    size === 'sm' ? 'text-lg tracking-[0.14em]' : size === 'lg' ? 'text-3xl tracking-[0.16em]' : 'text-xl tracking-[0.16em]';
-  const iconHeight = size === 'sm' ? 'h-5' : size === 'lg' ? 'h-8' : 'h-6';
-
-  if (logoDataUrl && logoDataUrl.startsWith('data:image/')) {
+  // Custom logo uploaded from Admin Dashboard
+  if (customLogo) {
+    const iconHeight = size === 'sm' ? 'h-7' : size === 'lg' ? 'h-12' : 'h-9';
     return (
       <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
         <img
-          src={logoDataUrl}
-          alt="RE:FORM"
-          className={`${iconHeight} w-auto object-contain`}
+          src={customLogo}
+          alt="RE:FORM Men's Skincare"
+          className={`${iconHeight} w-auto object-contain ${
+            variant === 'light' ? 'mix-blend-screen' : ''
+          }`}
           referrerPolicy="no-referrer"
         />
         {showTagline && (
@@ -41,34 +41,27 @@ export const ReformLogo: React.FC<ReformLogoProps> = ({
     );
   }
 
+  // Official uploaded RE:FORM wordmark + "MEN'S SKINCARE" lockup
+  const boxClass =
+    size === 'sm'
+      ? 'h-8 w-[108px] sm:h-9 sm:w-[120px]'
+      : size === 'lg'
+        ? 'h-16 w-[216px] sm:h-20 sm:w-[264px]'
+        : 'h-11 w-[148px] sm:h-12 sm:w-[162px]';
+
   return (
-    <span className={`inline-flex flex-col leading-none select-none ${className}`}>
-      <span
-        className={`inline-flex items-center font-bold font-display whitespace-nowrap ${fontSize} ${colorClass}`}
-      >
-        <span>RE</span>
-        <span
-          className="inline-flex flex-col justify-center gap-[3px] mx-[2px]"
-          aria-hidden="true"
-        >
-          <span
-            className="block w-[3px] h-[3px] rounded-[0.5px]"
-            style={{ backgroundColor: accentColor }}
-          />
-          <span
-            className="block w-[3px] h-[3px] rounded-[0.5px]"
-            style={{ backgroundColor: accentColor }}
-          />
-        </span>
-        <span>FORM</span>
-      </span>
-      {showTagline && (
-        <span
-          className={`mt-1 text-[10px] font-medium tracking-[0.28em] whitespace-nowrap ${taglineClass}`}
-        >
-          MEN&apos;S SKINCARE
-        </span>
-      )}
+    <span
+      className={`relative inline-flex items-center justify-center overflow-hidden select-none shrink-0 ${boxClass} ${className}`}
+    >
+      <img
+        src={BRAND_LOGO_URL}
+        alt="RE:FORM Men's Skincare"
+        className={`w-full h-auto max-w-none scale-[1.34] ${
+          variant === 'light'
+            ? 'mix-blend-screen brightness-110 contrast-125'
+            : 'invert mix-blend-multiply contrast-125'
+        }`}
+      />
     </span>
   );
 };

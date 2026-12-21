@@ -271,38 +271,97 @@ export const PreorderModal: React.FC<PreorderModalProps> = ({
     setStep('processing');
 
     try {
-      const prepRes = await fetch('/api/preorders/prepare', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          productId: activeProduct.id,
-          quantity,
-          customerName: customerName.trim(),
-          phone: phone.trim(),
-          email: email.trim() || undefined,
-          city: effectiveCity,
-          address: address.trim(),
-          paymentMethod,
-          onlinePerk: effectivePerk,
-          paymentReference: paymentMethod === 'raast' ? paymentReference.trim() || undefined : undefined,
-          campaignCode: campaignCode || undefined,
-          referralCode: referralCode.trim() || undefined,
-          termsAccepted: true,
-          websiteTrap,
-          idempotencyKey,
-        }),
-      });
-
-      const prepData = await prepRes.json();
-      if (!prepRes.ok) {
-        throw new Error(prepData.error || 'Could not validate your pre-order.');
+      // Honeypot check (client fallback parity)
+      if (websiteTrap.trim().length > 0) {
+        throw new Error('Submission could not be processed.');
       }
 
-      const { preorderId, reference, rewardVoucherCode } = prepData as {
-        preorderId: string;
-        reference: string;
-        rewardVoucherCode?: string;
-      };
+      let preorderId = '';
+      let reference = '';
+      let rewardVoucherCode: string | undefined;
+
+      // Try server-side preparation endpoint first (rate-limiting + duplicate protection).
+      // If hosted on a static preview where /api/* returns non-JSON 404, fall back safely:
+      // all prices, discounts, fees, statuses & schemas remain enforced by Firestore rules.
+      let usedServer = false;
+      try {
+        const prepRes = await fetch('/api/preorders/prepare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId: activeProduct.id,
+            quantity,
+            customerName: customerName.trim(),
+            phone: phone.trim(),
+            email: email.trim() || undefined,
+            city: effectiveCity,
+            address: address.trim(),
+            paymentMethod,
+            onlinePerk: effectivePerk,
+            paymentReference:
+              paymentMethod === 'raast' ? paymentReference.trim() || undefined : undefined,
+            campaignCode: campaignCode || undefined,
+            referralCode: referralCode.trim() || undefined,
+            termsAccepted: true,
+            websiteTrap,
+            idempotencyKey,
+          }),
+        });
+
+        const contentType = prepRes.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const prepData = (await prepRes.json()) as {
+            error?: string;
+            preorderId?: string;
+            reference?: string;
+            rewardVoucherCode?: string;
+          };
+          if (!prepRes.ok) {
+            throw new Error(prepData.error || 'Could not validate your pre-order.');
+          }
+          if (prepData.preorderId && prepData.reference) {
+            preorderId = prepData.preorderId;
+            reference = prepData.reference;
+            rewardVoucherCode = prepData.rewardVoucherCode;
+            usedServer = true;
+          }
+        }
+      } catch (fetchErr) {
+        // Re-throw real server validation / duplicate / rate-limit errors
+        if (
+          fetchErr instanceof Error &&
+          !fetchErr.message.includes('Failed to fetch') &&
+          !fetchErr.message.includes('NetworkError') &&
+          !fetchErr.message.includes('Load failed') &&
+          !fetchErr.message.toLowerCase().includes('json')
+        ) {
+          throw fetchErr;
+        }
+      }
+
+      if (!usedServer) {
+        const now = new Date();
+        const yy = String(now.getUTCFullYear()).slice(-2);
+        const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(now.getUTCDate()).padStart(2, '0');
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+        const refBytes = new Uint8Array(6);
+        crypto.getRandomValues(refBytes);
+        const refSuffix = Array.from(refBytes, (b) => alphabet[b % alphabet.length]).join('');
+        reference = `RFM-${yy}${mm}${dd}-${refSuffix}`;
+
+        const idBytes = new Uint8Array(10);
+        crypto.getRandomValues(idBytes);
+        preorderId = `rfm_${Array.from(idBytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+
+        if (paymentMethod === 'raast' && effectivePerk === 'voucher_10') {
+          const vBytes = new Uint8Array(4);
+          crypto.getRandomValues(vBytes);
+          const vSuffix = Array.from(vBytes, (b) => alphabet[b % alphabet.length]).join('');
+          rewardVoucherCode = `RFM10-${vSuffix}`;
+        }
+      }
 
       await createPreorderAtomic({
         preorderId,

@@ -5,6 +5,7 @@ export const CLEANSER_IMAGE = '/src/assets/images/product_cleanser_light_1797833
 export const MOISTURIZER_IMAGE = '/src/assets/images/product_moisturizer_light_1797833004307.jpg';
 export const DUO_IMAGE = '/src/assets/images/product_duo_flatlay_1797833004691.jpg';
 export const TEXTURE_MACRO_IMAGE = '/src/assets/images/editorial_texture_macro_1797833007378.jpg';
+export const BRAND_LOGO_URL = '/assets/aistudio/Gemini_Generated_Image_0981d3f830e72288_35a74e27.jpeg';
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'zulfstore4@gmail.com';
 

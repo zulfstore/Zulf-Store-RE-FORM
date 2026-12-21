@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { ConfirmedOrderSummary, StorefrontSettings } from '../types';
 import { getContrastTextForHex } from '../lib/colorExtractor';
+import { BRAND_LOGO_URL } from '../lib/defaults';
 import { formatPkr } from '../lib/validation';
 
 interface FulfillmentExperienceProps {
@@ -236,29 +237,31 @@ export const FulfillmentExperience: React.FC<FulfillmentExperienceProps> = ({
                       style={{ transformOrigin: '110px 236px' }}
                     />
                     {/* Minimal label band */}
-                    <rect x="74" y="148" width="72" height="54" fill="#121212" opacity="0.92" />
+                    <rect x="74" y="148" width="72" height="54" fill="#121212" opacity="0.94" />
                     <line x1="80" y1="149" x2="140" y2="149" stroke={accent} strokeWidth="1.2" />
+                    <clipPath id="fulfill-logo-clip">
+                      <rect x="78" y="156" width="64" height="24" />
+                    </clipPath>
+                    <image
+                      href={settings.logoDataUrl || BRAND_LOGO_URL}
+                      x={settings.logoDataUrl ? 80 : 65}
+                      y={settings.logoDataUrl ? 156 : 123}
+                      width={settings.logoDataUrl ? 60 : 90}
+                      height={settings.logoDataUrl ? 24 : 90}
+                      preserveAspectRatio="xMidYMid meet"
+                      clipPath="url(#fulfill-logo-clip)"
+                      style={{ mixBlendMode: 'screen', filter: 'brightness(1.1) contrast(1.25)' }}
+                    />
                     <text
                       x="110"
-                      y="174"
-                      textAnchor="middle"
-                      fill="#FFFFFF"
-                      fontSize="11"
-                      fontWeight="800"
-                      letterSpacing="1.8"
-                    >
-                      RE:FORM
-                    </text>
-                    <text
-                      x="110"
-                      y="189"
+                      y="191"
                       textAnchor="middle"
                       fill={accent}
-                      fontSize="6"
-                      letterSpacing="1"
+                      fontSize="5.6"
+                      letterSpacing="0.8"
                     >
                       {order.paymentMethod === 'raast' && order.onlinePerk !== 'none'
-                        ? 'REWARD VERIFIED PENDING'
+                        ? 'REWARD PENDING VERIFY'
                         : 'PRE-ORDER BATCH'}
                     </text>
                   </g>
@@ -339,21 +342,21 @@ export const FulfillmentExperience: React.FC<FulfillmentExperienceProps> = ({
                     strokeWidth="1.2"
                   />
                   {/* Accent vertical seal tape */}
-                  <rect x="114" y="108" width="12" height="104" fill={accent} opacity="0.88" />
-                  <text
-                    x="120"
-                    y="168"
-                    textAnchor="middle"
-                    fill="#FFFFFF"
-                    fontSize="12"
-                    fontWeight="800"
-                    letterSpacing="2.4"
-                    paintOrder="stroke"
-                    stroke="#1E1E1E"
-                    strokeWidth="4"
-                  >
-                    RE:FORM
-                  </text>
+                  <rect x="114" y="108" width="12" height="104" fill={accent} opacity="0.82" />
+                  <rect x="68" y="140" width="104" height="42" rx="4" fill="#161616" opacity="0.94" />
+                  <clipPath id="fulfill-box-logo-clip">
+                    <rect x="72" y="143" width="96" height="36" />
+                  </clipPath>
+                  <image
+                    href={settings.logoDataUrl || BRAND_LOGO_URL}
+                    x={settings.logoDataUrl ? 76 : 56}
+                    y={settings.logoDataUrl ? 145 : 97}
+                    width={settings.logoDataUrl ? 88 : 128}
+                    height={settings.logoDataUrl ? 32 : 128}
+                    preserveAspectRatio="xMidYMid meet"
+                    clipPath="url(#fulfill-box-logo-clip)"
+                    style={{ mixBlendMode: 'screen', filter: 'brightness(1.1) contrast(1.25)' }}
+                  />
 
                   {/* Left Box Flap Closing */}
                   <motion.rect
